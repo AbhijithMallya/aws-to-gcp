@@ -1,0 +1,34 @@
+{
+  "servers": {
+    "repowise": {
+      "command": "repowise",
+      "args": ["mcp"],
+      "_comment": "Repowise codebase intelligence (Python-graph). 9 tools: get_overview, get_answer, get_context, get_symbol, search_codebase, get_risk, get_why, get_dead_code, get_health. Pure static analysis."
+    },
+    "qartez": {
+      "command": "qartez",
+      "args": [],
+      "_comment": "Qartez semantic code graph (Rust binary). PageRank map, blast-radius impact, co-change, hotspot/clone, apply-capable refactor tools (preview-by-default). Ships qartez-guard PreToolUse hook for high-blast-radius files."
+    },
+    "aws-mcp": {
+      "command": "uvx",
+      "args": [
+        "mcp-proxy-for-aws==1.6.0",
+        "https://aws-mcp.us-east-1.api.aws/mcp",
+        "--metadata",
+        "AWS_REGION=us-west-2"
+      ],
+      "_comment": "Official AWS MCP Server (Agent Toolkit for AWS). Reached via mcp-proxy-for-aws bridge. Three tools: call_aws (15k+ AWS APIs, IAM SigV4 from existing ~/.aws/credentials), search_documentation, read_documentation, run_script. Change AWS_REGION per your account."
+    },
+    "gcloud-mcp": {
+      "command": "npx",
+      "args": ["-y", "@google-cloud/gcloud-mcp"],
+      "_comment": "Google's general-purpose GCP MCP server. run_gcloud_command executes gcloud CLI under active `gcloud auth` identity with deny-list for interactive/unsafe commands."
+    },
+    "storage-mcp": {
+      "command": "npx",
+      "args": ["-y", "@google-cloud/storage-mcp"],
+      "_comment": "Google's GCS-specific MCP server. 21 tools total; the plugin uses read tools only (list_buckets, view_iam_policy, check_iam_permissions, etc.) and blocks the 9 mutating tools via pretooluse-cloud-mutation-guard.sh in Claude Code. In Copilot, restrict manually via the same allow-list semantics."
+    }
+  }
+}

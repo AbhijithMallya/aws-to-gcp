@@ -1,0 +1,97 @@
+---
+# aws-to-gcp-migrator plugin settings
+# Copy this file to .claude/aws-to-gcp-migrator.local.md in your target repo and edit.
+# All fields are optional. Defaults shown below apply if the file is missing.
+# Restart Claude Code (or reload the plugin) after editing.
+
+# Master switch. false = plugin loaded but every command short-circuits with "plugin disabled".
+enabled: true
+
+# Migration scope presets. One of:
+#   "single-service"   — only one AWS service per migration (safest)
+#   "multi-service"    — orchestrator plans across services; one at a time, gated
+#   "bulk"             — orchestrator plans + dispatches in batches (highest risk)
+mode: single-service
+
+# Hard ceiling on qartez blast-radius per step. Steps exceeding this are split by
+# the orchestrator and the plan re-emitted. Range: 1..500. Default: 25.
+blast_radius_budget: 25
+
+# Cloud provider pair. Currently fixed; reserved for future Azure/GCP reverse paths.
+# Values: "aws-to-gcp" | (future)
+cloud_provider_pair: aws-to-gcp
+
+# Mutation guard strictness.
+#   "block-all"  — every mutating cloud tool is hard-blocked by hook (default, safest)
+#   "soft-warn"  — hook warns but allows (use only in disposable sandboxes)
+mutation_guard: block-all
+
+# Review gate strictness.
+#   "strict"     — checklist pass + explicit human approval required (default)
+#   "minimal"    — checklist pass only; human approval optional (batch CI only)
+review_gate_strictness: strict
+
+# Dry-run mode. true = every command produces diffs and reports but never writes
+# to .claude/migration-*.jsonl and never commits. Useful for first-time use.
+dry_run: false
+
+# Auto-approve after diff summary. false = wait for explicit human "approve".
+# true = implicit approval after the agent's diff summary (off by default; teams
+# that want batch CI may flip this).
+auto_approve: false
+
+# aws-dev-toolkit cross-plugin integration.
+#   "required"  — refuse to run if aws-dev-toolkit is not installed (strictest)
+#   "optional"  — use when available, fall back to direct MCP (default)
+#   "disabled"  — never delegate
+aws_dev_toolkit_integration: optional
+
+# Optional cross-provider MCP servers. Each can be one of:
+#   "auto"      — install on first inventory flag (default)
+#   "required"  — fail if missing
+#   "disabled"  — never install
+optional_mcp_servers:
+  observability_mcp: auto
+  backupdr_mcp: auto
+  cloud_run_mcp: auto
+  gke_mcp: auto
+  firebase_mcp: auto
+  mcp_toolbox_databases: auto
+
+# Services denied from auto-migration even if /migrate-service <svc> is invoked.
+# Useful for protecting stateful services from accidental one-shot migration.
+# Values: AWS service names ("rds", "dynamodb", "iam", etc.) or ["*"] for all.
+denied_services: []
+
+# Quota / limit handling.
+#   "check"     — run migration-safety-checklist item 10 every step (default)
+#   "skip"      — skip quota check (only for sandboxes)
+quota_check: check
+
+# Logging.
+#   "jsonl"     — write .claude/migration-log.jsonl (default)
+#   "none"      — disable plugin logging
+log_level: jsonl
+
+# Telemetry / crash reporting. Reserved for future use. Default: false.
+telemetry: false
+---
+
+# Plugin Configuration Notes
+
+Replace this body with project-specific guidance, links to your team's runbook,
+or naming conventions the orchestrator should respect.
+
+Example body:
+
+# Conventions
+# - Service mapping override: prefer Firestore over Bigtable for any new collection.
+# - All Terraform modules under infra/modules/ use the "google" provider.
+# - We never use `gcloud` interactive subcommands; non-interactive only.
+# - The `main` branch deploys to GCP project `prod-migrated`; staging uses `staging-migrated`.
+
+# Team
+# - Migration owner: @abhijithmallya
+# - Escalation: AWS-side discrepancies go to #cloud-platform Slack channel.
+
+# Restart required after editing this file.

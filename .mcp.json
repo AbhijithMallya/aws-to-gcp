@@ -1,0 +1,33 @@
+{
+  "mcpServers": {
+    "repowise": {
+      "command": "repowise",
+      "args": ["mcp"],
+      "_comment": "Repowise codebase intelligence (Python-graph). 9 tools: get_overview, get_answer, get_context, get_symbol, search_codebase, get_risk, get_why, get_dead_code, get_health. No cloud awareness — pure static analysis."
+    },
+    "qartez": {
+      "command": "qartez",
+      "args": [],
+      "_comment": "Qartez semantic code graph (Rust binary, stdio MCP). PageRank map, find/read/outline, blast-radius impact, co-change, hotspot/clone, apply-capable refactor tools (preview-by-default, apply=true to execute). Ships qartez-guard PreToolUse hook for high-blast-radius files."
+    },
+    "aws-mcp": {
+      "command": "uvx",
+      "args": [
+        "mcp-proxy-for-aws==1.6.0",
+        "https://aws-mcp.us-east-1.api.aws/mcp",
+        "--metadata", "AWS_REGION=us-west-2"
+      ],
+      "_comment": "Official AWS MCP Server (Agent Toolkit for AWS, GA). Reached via mcp-proxy-for-aws bridge. Three tools: call_aws (15k+ AWS APIs, IAM SigV4 from existing ~/.aws/credentials or env), search_documentation + read_documentation (live docs), run_script (sandboxed Python). Endpoint region us-east-1 is for the MCP Server itself; AWS_REGION metadata flag controls default call_aws target region — change per your account."
+    },
+    "gcloud-mcp": {
+      "command": "npx",
+      "args": ["-y", "@google-cloud/gcloud-mcp"],
+      "_comment": "Google's general-purpose GCP MCP server (googleapis/gcloud-mcp). run_gcloud_command executes gcloud CLI under active `gcloud auth` identity with deny-list for interactive/unsafe commands. GCP analog of AWS call_aws — fallback for any GCP surface not covered by a more specific server."
+    },
+    "storage-mcp": {
+      "command": "npx",
+      "args": ["-y", "@google-cloud/storage-mcp"],
+      "_comment": "Google's GCS-specific MCP server (same family as gcloud-mcp). Dedicated bucket/object tools: list_buckets, create_bucket, upload_object, copy_object, view_iam_policy, check_iam_permissions. Preferred over raw `gcloud storage` for S3→GCS migration steps."
+    }
+  }
+}

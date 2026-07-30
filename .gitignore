@@ -1,0 +1,12 @@
+# User-local plugin settings (per-project overrides; not for the repo)
+.claude/*.local.md
+# OS / editor cruft
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+# Tool caches
+.qartez/
+.repowise/
+# Local plugin overrides during development
+/.claude-plugin/local.json

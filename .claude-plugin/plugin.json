@@ -1,0 +1,20 @@
+{
+  "name": "aws-to-gcp-migrator",
+  "version": "0.1.0",
+  "description": "Semi-autonomous AWS → GCP codebase migrator. Inventory, live-cloud verify, blast-radius-aware plan, edit code + IaC, review-gate every change. Requires Repowise, Qartez, AWS MCP Server, gcloud-mcp, storage-mcp, and pyright-lsp.",
+  "author": {
+    "name": "abhijithmallya"
+  },
+  "homepage": "https://github.com/abhijithmallya/aws-to-gcp-migrator",
+  "repository": "https://github.com/abhijithmallya/aws-to-gcp-migrator",
+  "license": "MIT",
+  "keywords": [
+    "aws",
+    "gcp",
+    "migration",
+    "terraform",
+    "boto3",
+    "google-cloud",
+    "infrastructure-as-code"
+  ]
+}

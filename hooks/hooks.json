@@ -1,0 +1,65 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/check-lsp-and-mcp.sh",
+            "timeout": 30000
+          },
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/check-cloud-auth.sh",
+            "timeout": 60000
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/pretooluse-guard-passthrough.sh",
+            "timeout": 10000
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__plugin_aws-to-gcp-migrator_aws-mcp__call_aws|mcp__plugin_aws-to-gcp-migrator_aws-mcp__run_script|mcp__plugin_aws-to-gcp-migrator_gcloud-mcp__run_gcloud_command|mcp__plugin_aws-to-gcp-migrator_storage-mcp__create_bucket|mcp__plugin_aws-to-gcp-migrator_storage-mcp__delete_bucket|mcp__plugin_aws-to-gcp-migrator_storage-mcp__update_bucket_labels|mcp__plugin_aws-to-gcp-migrator_storage-mcp__upload_object|mcp__plugin_aws-to-gcp-migrator_storage-mcp__write_object|mcp__plugin_aws-to-gcp-migrator_storage-mcp__update_object_metadata|mcp__plugin_aws-to-gcp-migrator_storage-mcp__copy_object|mcp__plugin_aws-to-gcp-migrator_storage-mcp__move_object|mcp__plugin_aws-to-gcp-migrator_storage-mcp__delete_object",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/pretooluse-cloud-mutation-guard.sh",
+            "timeout": 10000
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/pretooluse-pre-commit-guard.sh",
+            "timeout": 10000
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/posttooluse-migration-log.sh",
+            "timeout": 10000
+          }
+        ]
+      }
+    ]
+  }
+}
