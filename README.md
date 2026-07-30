@@ -103,19 +103,120 @@ Add them to `.mcp.json` once the inventory flags the need. Do not install them b
 
 ## Install
 
-**Local dev (recommended while iterating):**
+The plugin is published at **<https://github.com/AbhijithMallya/aws-to-gcp>**. Install it in **Claude Code** for the full feature set (agents, commands, hooks, skills, MCP), or in **GitHub Copilot** for code-intelligence + cloud-read MCP tools with manual orchestration.
+
+### Claude Code
+
+#### Option A — from a local clone (recommended for development)
 
 ```bash
-cc --plugin-dir /path/to/aws-to-gcp-migrator
+git clone https://github.com/AbhijithMallya/aws-to-gcp.git
+cc --plugin-dir ./aws-to-gcp
 ```
 
-**Global install:**
+The plugin loads immediately. MCP servers (`.mcp.json`) launch on first tool use. Restart Claude Code if you edit `.mcp.json` or `hooks/hooks.json`.
+
+#### Option B — global install (recommended for stable use)
 
 ```bash
-cp -r /path/to/aws-to-gcp-migrator ~/.claude/plugins/
+git clone https://github.com/AbhijithMallya/aws-to-gcp.git ~/.claude/plugins/aws-to-gcp
 ```
 
-Then restart Claude Code so the plugin's MCP servers (`.mcp.json`) are launched and the `SessionStart` hook (`hooks/check-lsp-and-mcp.sh`) runs.
+Then restart Claude Code. Verify the plugin is loaded by running `/migrate-init` in any project.
+
+#### Option C — from the official marketplace (when published)
+
+```bash
+# Add the marketplace (idempotent)
+/plugin marketplace add AbhijithMallya/aws-to-gcp
+
+# Install the plugin
+/plugin install aws-to-gcp@aws-to-gcp
+```
+
+Restart Claude Code after install. Verify with `/migrate-init`.
+
+### GitHub Copilot
+
+The plugin ships **read-only code-intelligence + cloud-read MCP tools** for VS Code Copilot. Slash commands, agents, hooks, and the orchestrator are **not** available in Copilot — Copilot Chat answers inline instead.
+
+#### Step 1 — clone the plugin
+
+```bash
+git clone https://github.com/AbhijithMallya/aws-to-gcp.git
+cd aws-to-gcp
+```
+
+#### Step 2 — copy MCP config into your project
+
+```bash
+cp .vscode/mcp.json /path/to/your-project/.vscode/mcp.json
+cp .github/copilot-instructions.md /path/to/your-project/.github/copilot-instructions.md
+```
+
+(If the target repo already has a `.vscode/mcp.json` or `.github/copilot-instructions.md`, merge the `mcpServers` / instruction body instead of overwriting.)
+
+#### Step 3 — install the prerequisites
+
+```bash
+# Required CLI binaries
+brew install node@20          # or: apt-get install -y nodejs npm
+brew install jq               # or: apt-get install -y jq
+brew install awscli           # or: apt-get install -y awscli
+
+# Code-intelligence + symbolic graph
+pip install repowise          # https://repowise.dev/
+
+# Qartez (ships qartez + qartez-guard + qartez-setup)
+curl -sSfL https://qartez.dev/install | sh
+```
+
+For the GCP side, install the [Google Cloud SDK](https://cloud.google.com/sdk/docs/install) and authenticate:
+
+```bash
+gcloud auth login
+# or, for non-interactive / CI:
+gcloud auth application-default login
+```
+
+#### Step 4 — verify Copilot MCP wiring
+
+In VS Code, open Copilot Chat and ask:
+
+> "List the MCP servers available in this workspace."
+
+You should see five: **repowise**, **qartez**, **aws-mcp**, **gcloud-mcp**, **storage-mcp**. If any are missing, check the VS Code Output panel → "MCP Servers" for errors.
+
+#### Step 5 — verify Copilot reads the migration context
+
+> "How should I migrate S3 to GCS in this codebase?"
+
+Copilot should respond using the AWS ↔ GCP service mapping from the bundled `.github/copilot-instructions.md`.
+
+### Verifying either install
+
+```bash
+/migrate-init
+```
+
+This runs the full pre-flight check: required binaries, MCP servers, cloud auth (AWS + GCP), hook scripts, plugin settings, and optional companion plugins. Auto-installs missing binaries via `scripts/install-deps.sh --auto`. Pass `--no-install` to opt out.
+
+### Uninstall
+
+```bash
+# Claude Code — remove the cloned directory
+rm -rf ~/.claude/plugins/aws-to-gcp
+
+# GitHub Copilot — remove the MCP config + instructions
+rm /path/to/your-project/.vscode/mcp.json
+rm /path/to/your-project/.github/copilot-instructions.md
+```
+
+The plugin never modifies cloud state or your git history. Uninstall is fully reversible.
+
+---
+
+## Hooks
 
 ---
 
